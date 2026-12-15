@@ -1,0 +1,1043 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Stacked shadows, tight to wide, so things look like they sit above the table. */
+:root {
+  /* Status colours: done, still needed, too much. */
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #fb923c;
+  --shadow:
+    0 1px 1px rgb(0 0 0 / 0.14),
+    0 2px 2px rgb(0 0 0 / 0.12),
+    0 4px 4px rgb(0 0 0 / 0.1),
+    0 8px 8px rgb(0 0 0 / 0.08),
+    0 16px 16px rgb(0 0 0 / 0.06);
+  --shadow-filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.18))
+    drop-shadow(0 2px 2px rgb(0 0 0 / 0.16)) drop-shadow(0 4px 4px rgb(0 0 0 / 0.14))
+    drop-shadow(0 8px 8px rgb(0 0 0 / 0.12)) drop-shadow(0 16px 16px rgb(0 0 0 / 0.1));
+  --shadow-text:
+    0 1px 1px rgb(0 0 0 / 0.25),
+    0 2px 3px rgb(0 0 0 / 0.2),
+    0 4px 8px rgb(0 0 0 / 0.15);
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+  font-family: system-ui, sans-serif;
+}
+
+.app {
+  width: 100vw;
+  height: 100dvh;
+  background: #171717;
+}
+
+/* Shared by every screen: fills the overlay, content centered. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.btn {
+  pointer-events: auto;
+  cursor: pointer;
+  width: 16rem;
+  max-width: 100%;
+  padding: 1rem 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition:
+    transform 0.15s,
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.btn:hover {
+  border-color: rgb(255 255 255 / 0.6);
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* The main action of a screen: filled white. */
+.btn-primary {
+  border-color: white;
+  background: white;
+  color: #111;
+}
+
+.btn-primary:hover {
+  border-color: white;
+  background: rgb(255 255 255 / 0.85);
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn:focus-visible {
+  outline: 2px solid white;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Overlay: sits over the canvas. Clicks pass through to it; .btn turns them back on. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.start-logo {
+  display: block;
+  margin: 0 auto 3.5rem;
+  width: min(40rem, 88vw);
+  filter: var(--shadow-filter);
+  animation: fade-up 0.9s ease-out both;
+}
+
+.start-menu {
+  width: min(16rem, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: fade-up 0.9s ease-out 0.3s both;
+}
+
+/* Screen transitions (see Overlay.jsx) */
+.screen-transition {
+  position: absolute;
+  inset: 0;
+  --screen-fade: 450ms;
+}
+
+.screen-transition.is-entering {
+  animation: screen-in var(--screen-fade) ease-out both;
+}
+
+.screen-transition.is-leaving {
+  animation: screen-out var(--screen-fade) ease-in both;
+  pointer-events: none;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes screen-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-transition {
+    animation: none !important;
+  }
+}
+
+/* Bomb setup screen */
+.bs {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2rem;
+  padding: 4rem clamp(1.5rem, 8vw, 8rem);
+}
+
+.bs-map-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.bs-map-panel h1 {
+  margin: 0;
+}
+
+.bs-side,
+.panel {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, rgb(24 28 36 / 0.55), rgb(8 10 14 / 0.6));
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    var(--shadow);
+  width: min(24rem, 32vw);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* Corner marks, like a game HUD frame. */
+.bs-side::before,
+.bs-side::after,
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 0 solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.bs-side::before,
+.panel::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 0.9rem;
+}
+
+.bs-side::after,
+.panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 0.9rem;
+}
+
+.panel {
+  width: min(34rem, 92vw);
+  padding: 2.25rem 2.5rem 2.5rem;
+  gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  color: white;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.panel-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.panel-text.is-dim {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.bs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bs-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* Small tracked caption above each section. */
+.bs-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.bs-difficulty {
+  display: flex;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.bs-difficulty button {
+  pointer-events: auto;
+  cursor: pointer;
+  flex: 1;
+  padding: 0.55rem 0.25rem;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.12);
+  background: transparent;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s;
+}
+
+.bs-difficulty button:first-child {
+  border-left: 0;
+}
+
+.bs-difficulty button:hover {
+  color: white;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.bs-difficulty button.is-active {
+  background: white;
+  color: #111;
+}
+
+.bs-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 0.95rem;
+}
+
+.bs-rule:last-child {
+  border-bottom: 0;
+}
+
+.bs-rule-name {
+  font-weight: 500;
+}
+
+.bs-rule-count {
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.bs-rule-note {
+  margin-right: 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bad);
+}
+
+.bs-rule.is-excess .bs-rule-name {
+  color: var(--bad);
+}
+
+/* Status line under the module counter. */
+.bs-summary {
+  margin: 0.15rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.bs-summary::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0.5rem currentColor;
+}
+
+.bs-summary.is-ok {
+  color: var(--ok);
+}
+
+.bs-summary.is-bad {
+  color: var(--warn);
+}
+
+/* The battery module: always required. */
+.bs-power {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bs-power-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: white;
+  color: #111;
+}
+
+.bs-power.is-missing .bs-power-icon {
+  background: var(--warn);
+}
+
+.bs-power-name {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.bs-power-state {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+.bs-power.is-missing .bs-power-state {
+  color: var(--warn);
+}
+
+.bs-actions {
+  margin-top: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.bs-actions .btn {
+  width: 100%;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* One backdrop shared by all screens, so it fades on its own instead of
+   with each screen. A screen sets `Screen.backdrop` to a strength from 0 to 1
+   (1 is fully black). */
+.overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Module counter: a big number and one segment per module the difficulty asks for. */
+.bs-count-number {
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-count-number span {
+  margin-left: 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.bs-slots {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.bs-slots span {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 999px;
+  transition: background 0.3s;
+}
+
+.bs-slots .is-filled {
+  background: white;
+}
+
+.bs-slots .is-empty {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.bs-slots .is-excess {
+  background: var(--bad);
+}
+
+/* Loading screen (see LoadingScreen.jsx) */
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #171717;
+  color: rgb(255 255 255 / 0.8);
+  transition: opacity 0.6s ease;
+}
+
+.loading.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-logo {
+  filter: var(--shadow-filter);
+  width: min(26rem, 80vw);
+}
+
+.loading-bar {
+  width: min(16rem, 60vw);
+  height: 0.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.15);
+  overflow: hidden;
+}
+
+.loading-fill {
+  height: 100%;
+  background: white;
+  transition: width 0.3s ease;
+}
+
+.loading p {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The "I am ..." checkbox on the hand-over screens */
+.warning-confirm {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+.warning-confirm input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: white;
+}
+
+/* Instruction-giver screen: the manual in a glass card (see Manual.jsx) */
+.screen-instructions {
+  gap: 1rem;
+  padding: 2rem 2rem 1.5rem;
+}
+
+.manual {
+  pointer-events: auto;
+  background: linear-gradient(160deg, rgb(24 28 36 / 0.2), rgb(8 10 14 / 0.25));
+  width: min(50rem, 92vw);
+  flex: 1;
+  min-height: 0;
+  padding: 1.5rem 1.5rem 0;
+  gap: 1rem;
+}
+
+.manual-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+}
+
+.sheet {
+  width: 100%;
+  margin: 0 0 1.25rem;
+  background: rgb(253 253 251 / 0.8);
+  border-radius: 0.25rem;
+  box-shadow: var(--shadow);
+}
+
+.sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sheet-empty {
+  aspect-ratio: 0.77;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: #555;
+}
+
+/* Debug buttons that stand in for the bomb's websocket messages */
+.debug-buttons {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.debug-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(8px);
+  color: rgb(255 255 255 / 0.8);
+  font: 600 0.65rem system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.debug-btn:hover {
+  background: rgb(255 255 255 / 0.18);
+  color: white;
+}
+
+/* End screens: the bomb defused or exploded */
+.screen-result {
+  gap: 1rem;
+  text-align: center;
+  /* The card sits at the bottom, so the middle of the scene stays clear. */
+  justify-content: flex-end;
+  padding: 0 1rem 2.5rem;
+}
+
+/* The loss card sits in the middle: the scene has gone dark behind it. */
+.screen-result.is-exploded {
+  justify-content: center;
+  padding: 1rem;
+}
+
+.screen-result.is-win .panel-title {
+  color: #4ade80;
+}
+
+.screen-result.is-exploded .panel-title {
+  color: #ef4444;
+  text-shadow: 0 0 1.5rem rgb(239 68 68 / 0.5);
+}
+
+/* Bomb exploded: stays clear while it burns, then slowly goes dark. */
+.exploded-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  animation: dim-in 2s ease-in 3s forwards;
+}
+
+@keyframes dim-in {
+  to {
+    opacity: 0.88;
+  }
+}
+
+/* The card appears once the explosion has burned out. */
+.is-exploded .panel {
+  opacity: 0;
+  animation: fade-up 1.2s ease-out 3.5s both;
+}
+
+/* Info button and modal on the bomb setup screen. */
+
+/* Small info button: a white circle with an "i", like the icons of a HUD. */
+.bs-info {
+  pointer-events: auto;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+  color: #111;
+  box-shadow: var(--shadow);
+  font: italic 700 0.85rem serif;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.bs-info:hover {
+  background: rgb(255 255 255 / 0.85);
+  transform: scale(1.08);
+}
+
+/* Info modal */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  width: min(30rem, 92vw);
+  max-height: 92%;
+  overflow-y: auto;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal h2,
+.modal h3 {
+  margin: 0;
+}
+
+.modal h3 {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.modal ol,
+.modal ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  counter-reset: step;
+}
+
+.modal li {
+  position: relative;
+  padding-left: 2.1rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* Step number. */
+.modal ol li {
+  counter-increment: step;
+}
+
+.modal ol li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+
+.modal ul li::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0.55rem;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.modal .btn {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* Rotation controls beside the bomb. */
+.bs-map-panel .bs-rotate {
+  pointer-events: auto; /* the overlay lets clicks through to the scene */
+  margin-top: auto;
+  align-self: flex-start;
+  width: min(18rem, 100%);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, rgb(24 28 36 / 0.55), rgb(8 10 14 / 0.6));
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: var(--shadow);
+}
+
+.bs-rotate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bs-rotate-head .btn {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.65rem;
+}
+
+.bs-rotate-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 2.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.bs-rotate-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-rotate-row input[type="range"] {
+  width: 100%;
+  accent-color: #fff;
+}
+
+/* Credits */
+.screen-credits {
+  gap: 2rem;
+}
+
+.credits-logo {
+  filter: var(--shadow-filter);
+  width: min(18rem, 60vw);
+}
+
+.credits-panel {
+  width: min(44rem, 92vw);
+}
+
+.credits-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.credits-list .panel-text {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+/* Text on the screens gets the same soft stack. */
+.screen h1,
+.screen h2,
+.screen p {
+  text-shadow: var(--shadow-text);
+}
+
+/* Bomb connection (Bluetooth): a card like the setup sidebar. */
+.connect-card {
+  gap: 2rem;
+}
+
+.connect-card .bs-block {
+  gap: 0.9rem;
+}
+
+.connect-card .bs-label {
+  font-size: 0.78rem;
+}
+
+.connect-card .bs-rule {
+  padding: 0.85rem 0;
+  font-size: 1.05rem;
+}
+
+.connect-card .bs-power {
+  gap: 1rem;
+}
+
+.connect-card .bs-power-icon {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.connect-card .bs-power-name {
+  font-size: 1.1rem;
+}
+
+.connect-card .bs-power-state {
+  font-size: 0.78rem;
+}
+
+.connect-card .bs-actions {
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+
+.connect-card .bs-rule-count {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 50%;
+  font-size: 0.85rem;
+}
+
+.bs-power.is-busy .bs-power-icon {
+  background: var(--warn);
+  animation: dot-pulse 1s ease-in-out infinite;
+}
+
+.bs-power.is-busy .bs-power-state {
+  color: var(--warn);
+}
+
+@keyframes dot-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.start-menu .btn {
+  width: 100%;
+}
+
+/* Step label and info button together in the setup header. */
+.bs-head-end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+
+/* Print and full screen buttons in the manual's header. */
+.manual-btn {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 0.06);
+  color: white;
+  font: 600 0.68rem system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.manual-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.6);
+}
+
+/* Full screen: the card fills the screen. */
+.manual:fullscreen {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  border-radius: 0;
+  background: #101318;
+}
+
+.manual:fullscreen::before,
+.manual:fullscreen::after {
+  display: none;
+}
+
+.manual:fullscreen .sheet {
+  width: min(60rem, 100%);
+  margin-inline: auto;
+}
+
+/* Small option in the bottom left corner of the main menu. */
+.corner-btn {
+  text-decoration: none;
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(8px);
+  color: rgb(255 255 255 / 0.85);
+  font: 600 0.68rem system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow);
+}
+
+.corner-btn:hover {
+  background: rgb(255 255 255 / 0.18);
+  color: white;
+}
