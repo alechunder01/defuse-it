@@ -72,9 +72,8 @@ const BombConnection = ({ onChange }) => {
           </button>
         </div>
       </Panel>
-      {import.meta.env.DEV && (
-        <DebugButtons items={[{ label: "Skip connection", onClick: () => onChange(BombLoading) }]} />
-      )}
+      {/* Always shown for now, until the real connection is finished. */}
+      <DebugButtons items={[{ label: "Skip connection", onClick: () => onChange(BombLoading) }]} />
     </div>
   );
 };
