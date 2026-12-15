@@ -1,7 +1,19 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
-import { Color, Euler, Matrix4, MathUtils, Quaternion, Raycaster, Vector2, Vector3 } from "three";
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  Color,
+  EdgesGeometry,
+  Euler,
+  Matrix4,
+  MathUtils,
+  Quaternion,
+  Raycaster,
+  Vector2,
+  Vector3,
+} from "three";
 import { usePlan } from "../lib/plan";
 import { PLAN_MAX_CELL, PLAN_MAX_EXTENT, PLAN_SPACING, TABLE } from "../config/scene";
 import { getModel } from "./modules";
@@ -13,31 +25,97 @@ const WHITE = new Color("#ffffff");
 const COLORS = {
   core: "#e5e7eb",
   bad: "#f87171",
-  ghost: "#fbbf24",
+  ghost: "#cfeaff",
 };
 
-// Marks a cell where a module is still needed: a big yellow square with a "+",
-// lying on the table and pulsing.
+// Marks a cell where a module is still needed: a cool white hologram of the
+// module, lying on the table: a glass base, corner brackets, a thin "+", a
+// wireframe box and a scan line that rises through it. It is all additive and
+// pulses by changing the colour, so it can also fade out with its group.
+const HOLO = new Color("#cfeaff");
+
+const Holo = ({ k, position, rotation, children }) => (
+  <mesh position={position} rotation={rotation} userData={{ k }}>
+    {children}
+    <meshBasicMaterial
+      color={HOLO}
+      transparent
+      depthWrite={false}
+      blending={AdditiveBlending}
+      toneMapped={false}
+    />
+  </mesh>
+);
+
 const Needed = ({ cell }) => {
-  const square = useRef();
+  const root = useRef();
+  const scan = useRef();
+  const s = cell * 0.84; // side of the hologram
+  const half = s / 2;
+  const height = cell * 0.45;
+  const bracket = cell * 0.2;
+  const line = cell * 0.025;
+  const flat = [-Math.PI / 2, 0, 0];
+  const frame = useMemo(() => new EdgesGeometry(new BoxGeometry(s, height, s)), [s, height]);
+  useEffect(() => () => frame.dispose(), [frame]);
+
   useFrame(({ clock }) => {
-    const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 3);
-    square.current.color.set(COLORS.ghost).lerp(WHITE, pulse * 0.45);
+    const t = clock.elapsedTime;
+    const pulse = 0.75 + 0.25 * Math.sin(t * 2.4);
+    root.current.traverse((o) => {
+      if (o.userData.k !== undefined) o.material.color.copy(HOLO).multiplyScalar(o.userData.k * pulse);
+    });
+    // The scan line rises through the box and fades at both ends.
+    const f = (t * 0.55) % 1;
+    scan.current.position.y = f * height;
+    scan.current.material.color.copy(HOLO).multiplyScalar(0.55 * Math.sin(f * Math.PI));
   });
-  const arm = [cell * 0.5, cell * 0.12];
+
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ];
   return (
-    <group position-y={0.004}>
-      <mesh rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[cell * 0.84, cell * 0.84]} />
-        <meshBasicMaterial ref={square} color={COLORS.ghost} />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={0.001}>
-        <planeGeometry args={arm} />
-        <meshBasicMaterial color="#7a4b00" />
-      </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={0.001}>
-        <planeGeometry args={[arm[1], arm[0]]} />
-        <meshBasicMaterial color="#7a4b00" />
+    <group ref={root} position-y={0.004}>
+      <Holo k={0.16} rotation={flat}>
+        <planeGeometry args={[s, s]} />
+      </Holo>
+      {corners.map(([sx, sz]) => (
+        <group key={`${sx}${sz}`} position={[sx * half, 0.001, sz * half]}>
+          <Holo k={1} position={[-sx * (bracket / 2 - line / 2), 0, 0]} rotation={flat}>
+            <planeGeometry args={[bracket, line]} />
+          </Holo>
+          <Holo k={1} position={[0, 0, -sz * (bracket / 2 - line / 2)]} rotation={flat}>
+            <planeGeometry args={[line, bracket]} />
+          </Holo>
+        </group>
+      ))}
+      <Holo k={0.9} position={[0, 0.001, 0]} rotation={flat}>
+        <planeGeometry args={[cell * 0.32, line]} />
+      </Holo>
+      <Holo k={0.9} position={[0, 0.001, 0]} rotation={flat}>
+        <planeGeometry args={[line, cell * 0.32]} />
+      </Holo>
+      <lineSegments geometry={frame} position-y={height / 2} userData={{ k: 0.4 }}>
+        <lineBasicMaterial
+          color={HOLO}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+          toneMapped={false}
+        />
+      </lineSegments>
+      <mesh ref={scan} rotation={flat}>
+        <planeGeometry args={[s, s]} />
+        <meshBasicMaterial
+          color={HOLO}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+          toneMapped={false}
+        />
       </mesh>
     </group>
   );

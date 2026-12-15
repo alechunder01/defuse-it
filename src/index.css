@@ -1041,3 +1041,24 @@ body {
   background: rgb(255 255 255 / 0.18);
   color: white;
 }
+
+/* Slider under the difficulty tabs: set the number of modules by hand. */
+.bs-slider {
+  display: grid;
+  grid-template-columns: auto 1fr 1.6rem;
+  align-items: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.bs-slider input[type="range"] {
+  width: 100%;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.bs-slider output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

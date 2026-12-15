@@ -4,10 +4,12 @@ import { stepLabel } from "../config/flow";
 import BombRotation from "./BombRotation";
 import BombConnection from "./BombConnection";
 import RoleSwitch from "./RoleSwitch";
-import { DIFFICULTIES } from "../config/difficulty";
+import { DIFFICULTIES, MAX_MODULES, MIN_MODULES } from "../config/difficulty";
 import { MODULES, isAvailable } from "../config/modules";
 import { checkModules } from "../lib/checkModules";
 import { planRect } from "../lib/layout";
+import { pollTestLayout, useBombModules } from "../lib/bombModules";
+import { useBomb } from "../lib/bluetooth";
 import { setPlan } from "../lib/plan";
 
 const BATTERY = "battery";
@@ -17,22 +19,23 @@ const labelOf = (kind) => MODULES.find((m) => m.kind === kind)?.label ?? kind;
 // Assemble the bomb: shows the modules it carries and whether their number
 // fits the chosen difficulty.
 const BombSetup = ({ onChange }) => {
-  const [modules, setModules] = useState([]);
-  const [difficulty, setDifficulty] = useState("medium");
+  // Redraws live whenever the bomb reports a change.
+  const modules = useBombModules();
+  // How many modules the bomb should carry: a difficulty sets it, and so does
+  // the slider.
+  const [wanted, setWanted] = useState(DIFFICULTIES.medium.modules);
   const [info, setInfo] = useState(false);
 
-  // Temporary: later the layout comes from the bomb itself.
-  useEffect(() => {
-    fetch("/test.json")
-      .then((res) => res.json())
-      .then((layout) => setModules(layout.modules));
-  }, []);
+  // Connected over Bluetooth, the bomb pushes its modules itself. Without it,
+  // the stand-in layout file is re-read every second.
+  const { status: link } = useBomb();
+  useEffect(() => (link === "connected" ? undefined : pollTestLayout()), [link]);
 
   const parts = useMemo(
     () => modules.filter((m) => m.kind !== "core" && m.kind !== BATTERY),
     [modules],
   );
-  const { count, target, status, unknown } = checkModules(parts, difficulty);
+  const { count, target, status, unknown } = checkModules(parts, wanted);
 
   // Players may build any shape. Too many modules: the ones farthest from
   // the core are the extras, since removing those keeps the rest connected.
@@ -55,9 +58,23 @@ const BombSetup = ({ onChange }) => {
     for (let y = rect.y0 + rect.h - 1; y >= rect.y0; y--)
       for (let x = rect.x0; x < rect.x0 + rect.w; x++)
         if (!taken.has(`${x},${y}`)) empty.push({ x, y });
-    // Only as many as are needed, nearest the core first: a spare cell of a
-    // bigger rectangle, or a gap left by an irregular shape, stays empty.
-    return empty.sort((a, b) => dist(a) - dist(b)).slice(0, target - count);
+    // Only as many as are needed. Each one touches the bomb (or the one chosen
+    // before it), so there is never a gap; among those, the front of the bomb
+    // (the side facing the player, lower y) goes first, then nearest the core.
+    // A spare cell of a bigger rectangle stays empty.
+    const filled = new Set(taken);
+    const chosen = [];
+    const touches = (c) =>
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => filled.has(`${c.x + dx},${c.y + dy}`));
+    for (let n = target - count; n > 0 && empty.length; n--) {
+      const near = empty.filter(touches);
+      const pool = near.length ? near : empty;
+      const pick = pool.reduce((best, c) => ((c.y - best.y || dist(c) - dist(best)) < 0 ? c : best));
+      chosen.push(pick);
+      filled.add(`${pick.x},${pick.y}`);
+      empty.splice(empty.indexOf(pick), 1);
+    }
+    return chosen;
   }, [modules, rect, status, target, count]);
 
   // The battery (blank module) is always needed but not counted.
@@ -79,7 +96,7 @@ const BombSetup = ({ onChange }) => {
         ? `Remove ${count - target} module${count - target > 1 ? "s" : ""}`
         : unknown.length
           ? "Some modules are not available"
-          : "The bomb is ready for this difficulty";
+          : "The bomb is ready";
 
   // Hand the plan to the 3D scene, which draws it on the table.
   useEffect(() => {
@@ -145,14 +162,27 @@ const BombSetup = ({ onChange }) => {
               <button
                 key={key}
                 role="radio"
-                aria-checked={difficulty === key}
-                className={difficulty === key ? "is-active" : ""}
-                onClick={() => setDifficulty(key)}
+                aria-checked={wanted === d.modules}
+                className={wanted === d.modules ? "is-active" : ""}
+                onClick={() => setWanted(d.modules)}
               >
                 {d.label}
               </button>
             ))}
           </div>
+          <label className="bs-slider">
+            <span className="bs-label">Custom</span>
+            <input
+              type="range"
+              min={MIN_MODULES}
+              max={MAX_MODULES}
+              step={1}
+              value={wanted}
+              aria-label="Number of modules"
+              onChange={(e) => setWanted(Number(e.target.value))}
+            />
+            <output>{wanted}</output>
+          </label>
         </section>
 
         <section className="bs-block bs-count">

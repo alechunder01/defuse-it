@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { BOMB_BLE } from "../config/bluetooth";
 import { setOrientation } from "./orientation";
+import { setBombModules } from "./bombModules";
 
 // The Bluetooth LE connection to the bomb, as a small store (like plan.js) so
 // the HTML screens can show its state.
@@ -36,9 +37,17 @@ const onOrientation = (event) => {
   });
 };
 
-// Called with the raw bytes whenever the bomb reports its modules. Not used
-// yet: the setup still reads /test.json.
-const onModules = () => {};
+// Called whenever the bomb reports its modules. Expects the bytes to be JSON
+// text like {"modules":[{"x":0,"y":0,"kind":"core"}, ...]}. CHANGE THIS to
+// match the firmware.
+const onModules = (event) => {
+  try {
+    const text = new TextDecoder().decode(event.target.value);
+    setBombModules(JSON.parse(text).modules ?? []);
+  } catch {
+    // A message cut in two or not JSON: keep what is shown.
+  }
+};
 
 const listen = async (service, uuid, handler) => {
   const characteristic = await service.getCharacteristic(uuid);

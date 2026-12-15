@@ -64,7 +64,7 @@ const useObjModel = (url, mtl) => {
     copy.traverse((o) => {
       if (!o.isMesh) return;
       o.material = [].concat(o.material).map(
-        (m) => new MeshStandardMaterial({ color: m.color, roughness: 0.5, metalness: 0.5 }),
+        (m) => new MeshStandardMaterial({ color: m.color, roughness: 0.85, metalness: 0.05 }),
       );
       if (o.material.length === 1) o.material = o.material[0];
     });
