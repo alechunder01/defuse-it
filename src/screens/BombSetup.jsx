@@ -234,11 +234,7 @@ BombSetup.backdrop = 0.25;
 
 // Camera looks at the table from the front, with the plan on the left and the
 // side panel on the right.
-BombSetup.view = {
-  ...SETUP_VIEW,
-  // The camera drifts a little with the mouse (world units; 0 turns it off).
-  parallax: 0.15,
-};
+BombSetup.view = SETUP_VIEW;
 
 // Browser tab title: "Defuse It · Setup".
 BombSetup.title = "title.setup";

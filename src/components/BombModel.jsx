@@ -127,8 +127,10 @@ const pulse = (t) => 0.5 - 0.5 * Math.cos(t * 4.2);
 // Blinks its children between their own colours and red (for a module that is
 // too much). The glb models share their materials, so this module's own copies
 // are made first; otherwise every module of the same kind would blink with it.
-// A deeper, more saturated red than the soft one used elsewhere.
-const BAD = new Color("#ff1414");
+// A muted red, so the blink is noticeable without being harsh.
+const BAD = new Color("#e0605a");
+const BAD_MIX = 0.6; // how far the blink goes towards red at its peak
+const BAD_GLOW = 0.3; // emissive strength at the peak
 
 const Blink = ({ children }) => {
   const ref = useRef();
@@ -154,8 +156,8 @@ const Blink = ({ children }) => {
   useFrame(({ clock }) => {
     const k = pulse(clock.elapsedTime);
     for (const m of materials.current) {
-      m.color.copy(m.userData.base).lerp(BAD, k);
-      if (m.emissive) m.emissive.copy(BAD).multiplyScalar(0.7 * k);
+      m.color.copy(m.userData.base).lerp(BAD, k * BAD_MIX);
+      if (m.emissive) m.emissive.copy(BAD).multiplyScalar(BAD_GLOW * k);
     }
   });
 
