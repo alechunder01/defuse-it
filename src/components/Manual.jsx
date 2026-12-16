@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import * as pdfjs from "pdfjs-dist";
 import Panel from "./Panel";
 import { printPdf } from "../lib/printManual";
+import { rich, useT } from "../lib/i18n";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -51,6 +52,7 @@ const Sheet = ({ pdf, number, ratio }) => {
 // A PDF shown in a glass card like the other screens: the player scrolls
 // through the pages. `url` is the PDF; if it cannot be read, an empty sheet says so.
 const Manual = ({ url }) => {
+  const t = useT();
   const [doc, setDoc] = useState({ status: "loading" });
   const [current, setCurrent] = useState(1);
   const scroller = useRef();
@@ -120,17 +122,17 @@ const Manual = ({ url }) => {
 
   return (
     <Panel
-      label="Manual"
-      tag={doc.status === "ready" ? `Page ${current} of ${doc.pdf.numPages}` : undefined}
+      label={t("manual.label")}
+      tag={doc.status === "ready" ? t("manual.page", { n: current, total: doc.pdf.numPages }) : undefined}
       className="manual"
       panelRef={panel}
       actions={
         <>
           <button className="manual-btn" onClick={print}>
-            Print
+            {t("manual.print")}
           </button>
           <button className="manual-btn" onClick={toggleFullscreen}>
-            {full ? "Exit full screen" : "Full screen"}
+            {full ? t("manual.exitFull") : t("manual.full")}
           </button>
         </>
       }
@@ -142,13 +144,13 @@ const Manual = ({ url }) => {
           ))}
         {doc.status === "missing" && (
           <div className="sheet sheet-empty">
-            No manual yet.
+            {t("manual.missing")}
             <br />
-            Put the PDF in <code>public/manual.pdf</code>.
+            {rich(t("manual.put"))}
           </div>
         )}
         {doc.status === "loading" && (
-          <div className="sheet sheet-empty">Opening the manual…</div>
+          <div className="sheet sheet-empty">{t("manual.opening")}</div>
         )}
       </div>
     </Panel>

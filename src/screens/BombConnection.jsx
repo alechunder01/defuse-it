@@ -1,87 +1,106 @@
 import BombWarning from "./BombWarning";
 import BombLoading from "./BombLoading";
-import Panel from "../components/Panel";
 import DebugButtons from "../components/DebugButtons";
 import { stepLabel } from "../config/flow";
-import { bluetoothSupported, connectBomb, useBomb } from "../lib/bluetooth";
+import { useT } from "../lib/i18n";
+import { SETUP_VIEW } from "../config/scene";
+import { useEffect } from "react";
+import { clearDebugConnection, connectBomb, debugConnection, useBomb } from "../lib/bluetooth";
 
-const STEPS = ["Switch the bomb on", "Press Connect", "Choose the bomb in your browser's list"];
-
-const STATE_TEXT = {
-  idle: "Not connected",
-  connecting: "Searching…",
-  connected: "Connected",
-  error: "Failed",
-};
+const STEPS = ["connect.step1", "connect.step2", "connect.step3"];
 
 // Connects to the physical bomb over Bluetooth Low Energy (see lib/bluetooth.js
 // and config/bluetooth.js). The browser opens its own device picker, and only
 // from a click. The card is laid out like the setup sidebar.
 const BombConnection = ({ onChange }) => {
-  const { status, error, deviceName } = useBomb();
+  const t = useT();
+  const { status, error, unsupported, warning } = useBomb();
+  // For now only the debug buttons decide this: the browser's real Bluetooth
+  // support is ignored, so the states can be shown in any browser.
+  const supported = !unsupported;
+  useEffect(() => clearDebugConnection, []);
   const busy = status === "connecting";
   const ok = status === "connected";
+
+  // One line, in the colour the hologram on the table has.
+  let message = null;
+  if (unsupported) message = { tone: "is-fail", text: t("connect.noBluetooth") };
+  else if (warning) message = { tone: "is-bad", text: error };
+  else if (status === "error") message = { tone: "is-fail", text: error };
+  else if (ok) message = { tone: "is-ok", text: t("connect.connected") };
+  else if (busy) message = { tone: "is-ok", text: t("connect.connecting") };
 
   const connect = async () => {
     if (await connectBomb()) onChange(BombLoading);
   };
 
   return (
-    <div className="screen screen-connection">
-      <Panel label="Bomb connection · Bluetooth LE" tag={stepLabel(2)} className="connect-card">
+    <div className="screen bs">
+      <section className="bs-map-panel">
+        <h1>{t("connect.label")}</h1>
+      </section>
 
-        <div className="bs-block">
-          <span className="bs-label">Connect</span>
+      <aside className="bs-side connect-card">
+        <header className="bs-head">
+          <span className="bs-label">Bluetooth</span>
+          <span className="bs-label">{stepLabel(2)}</span>
+        </header>
+
+        <div className="bs-block bs-divided">
           <ol className="bs-rules">
-            {STEPS.map((text, i) => (
-              <li key={text} className="bs-rule">
-                <span className="bs-rule-name">{text}</span>
+            {STEPS.map((key, i) => (
+              <li key={key} className="bs-rule">
+                <span className="bs-rule-name">{t(key)}</span>
                 <span className="bs-rule-count">{i + 1}</span>
               </li>
             ))}
           </ol>
         </div>
 
-        <div className="bs-block">
-          <span className="bs-label">Device</span>
-          <div className={`bs-power ${ok ? "is-ok" : busy ? "is-busy" : "is-missing"}`}>
-            <span className="bs-power-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m7 7 10 10-5 5V2l5 5L7 17" />
-              </svg>
-            </span>
-            <span className="bs-power-name">{ok ? deviceName : "Bomb"}</span>
-            <span className="bs-power-state">{STATE_TEXT[status]}</span>
+        {message && (
+          <div className="bs-block">
+            <p className={`bs-summary ${message.tone}`}>{message.text}</p>
           </div>
-          {error && <p className="bs-summary is-bad">{error}</p>}
-          {!bluetoothSupported && (
-            <p className="bs-summary is-bad">No Bluetooth in this browser. Use Chrome or Edge.</p>
-          )}
-        </div>
+        )}
 
         <div className="bs-actions">
           <button
             className="btn btn-primary"
-            disabled={busy || !bluetoothSupported}
+            disabled={busy || !supported}
             onClick={connect}
           >
-            {busy ? "Connecting…" : status === "error" ? "Try again" : "Connect"}
+            {busy ? t("connect.busy") : status === "error" ? t("connect.retry") : t("connect.connect")}
           </button>
           <button className="btn" onClick={() => onChange(BombWarning)}>
-            Back
+            {t("common.back")}
           </button>
         </div>
-      </Panel>
-      {/* Always shown for now, until the real connection is finished. */}
-      <DebugButtons items={[{ label: "Skip connection", onClick: () => onChange(BombLoading) }]} />
+      </aside>
+      {/* Always shown for now: they stand in for the bomb's states. */}
+      <DebugButtons
+        items={[
+          { label: t("debug.connecting"), onClick: () => debugConnection("connecting") },
+          { label: t("debug.connected"), onClick: () => debugConnection("connected") },
+          { label: t("debug.failed"), onClick: () => debugConnection("failed") },
+          { label: t("debug.unsupported"), onClick: () => debugConnection("unsupported") },
+          { label: t("debug.blocked"), onClick: () => debugConnection("blocked") },
+          { label: t("connect.skip"), onClick: () => onChange(BombLoading) },
+        ]}
+      />
     </div>
   );
 };
 
+// Same camera as the setup screen, so the glass has the scene to blur.
+BombConnection.view = SETUP_VIEW;
+
+// App draws the blinking modules on the table while this screen is open.
+BombConnection.preview = true;
+
 // Dim the 3D scene behind this screen (handled by Overlay).
-BombConnection.backdrop = 0.5;
+BombConnection.backdrop = 0.25;
 
 // Browser tab title: "Defuse It · Connection".
-BombConnection.title = "Connection";
+BombConnection.title = "title.connection";
 
 export default BombConnection;

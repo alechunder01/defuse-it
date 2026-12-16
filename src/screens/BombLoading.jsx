@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import BombSetup from "./BombSetup";
 import Panel from "../components/Panel";
 import { stepLabel } from "../config/flow";
+import { useT } from "../lib/i18n";
+import { SETUP_VIEW } from "../config/scene";
 import { loadModels } from "../components/modules";
 
 const MIN_MS = 1500; // long enough to read, even when everything is cached
@@ -9,6 +11,7 @@ const MIN_MS = 1500; // long enough to read, even when everything is cached
 // Shown after connecting: loads the bomb setup and every 3D model, so the
 // setup screen opens with everything ready instead of models popping in.
 const BombLoading = ({ onChange }) => {
+  const t = useT();
   const [progress, setProgress] = useState({ done: 0, total: 1 });
 
   useEffect(() => {
@@ -33,21 +36,24 @@ const BombLoading = ({ onChange }) => {
   const percent = Math.round((progress.done / progress.total) * 100);
   return (
     <div className="screen screen-bomb-loading" role="status">
-      <Panel label="Connected" tag={stepLabel(2)}>
-        <h1 className="panel-title">Preparing the bomb</h1>
+      <Panel label={t("prepare.label")} tag={stepLabel(2)}>
+        <h1 className="panel-title">{t("prepare.title")}</h1>
         <div className="loading-bar">
           <div className="loading-fill" style={{ width: `${percent}%` }} />
         </div>
-        <p className="panel-text is-dim">Loading the setup and modules… {percent}%</p>
+        <p className="panel-text is-dim">{t("prepare.progress", { n: percent })}</p>
       </Panel>
     </div>
   );
 };
 
+// Same camera as the connection and setup screens, so it does not swing around.
+BombLoading.view = SETUP_VIEW;
+
 // Dim the 3D scene behind this screen (handled by Overlay).
-BombLoading.backdrop = 0.85;
+BombLoading.backdrop = 0.25;
 
 // Browser tab title: "Defuse It · Loading".
-BombLoading.title = "Loading";
+BombLoading.title = "title.loading";
 
 export default BombLoading;

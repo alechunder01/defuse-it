@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useProgress } from "@react-three/drei";
+import { useT } from "../lib/i18n";
 
 const MIN_MS = 600; // never flash by faster than this
 const FADE_MS = 600; // keep in sync with .loading in index.css
@@ -7,6 +8,7 @@ const FADE_MS = 600; // keep in sync with .loading in index.css
 // Covers the app until the 3D scene and the images are loaded, so the main
 // menu opens on a finished scene. Calls onDone when it starts to fade out.
 const LoadingScreen = ({ onDone }) => {
+  const t = useT();
   const { progress, active, errors } = useProgress();
   const [logoReady, setLogoReady] = useState(false);
   const [minPassed, setMinPassed] = useState(false);
@@ -43,7 +45,7 @@ const LoadingScreen = ({ onDone }) => {
       <div className="loading-bar">
         <div className="loading-fill" style={{ width: `${Math.round(progress)}%` }} />
       </div>
-      <p>Loading… {Math.round(progress)}%</p>
+      <p>{t("loading.progress", { n: Math.round(progress) })}</p>
     </div>
   );
 };

@@ -208,8 +208,8 @@ body {
   padding: 1.25rem 1.25rem 1.5rem;
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 0.9rem;
-  background: linear-gradient(160deg, rgb(24 28 36 / 0.55), rgb(8 10 14 / 0.6));
-  backdrop-filter: blur(14px) saturate(1.2);
+  background: linear-gradient(160deg, rgb(20 24 32 / 0.78), rgb(6 8 12 / 0.84));
+  backdrop-filter: blur(8px) saturate(1.1);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.1),
     var(--shadow);
@@ -475,7 +475,7 @@ body {
 
 /* Module counter: a big number and one segment per module the difficulty asks for. */
 .bs-count-number {
-  font-size: 3rem;
+  font-size: 2.2rem;
   line-height: 1;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -630,6 +630,9 @@ body {
   right: 1rem;
   bottom: 1rem;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 90vw;
   gap: 0.4rem;
 }
 
@@ -730,23 +733,52 @@ body {
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  background: rgb(0 0 0 / 0.45);
-  backdrop-filter: blur(4px);
+  background: rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(3px);
 }
 
 .modal {
   width: min(30rem, 92vw);
   max-height: 92%;
   overflow-y: auto;
-  padding: 1.25rem;
-  border-radius: 1rem;
-  background: rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(6px);
-  box-shadow: var(--shadow);
+  position: relative;
+  padding: 1.75rem 1.75rem 1.5rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, rgb(20 24 32 / 0.78), rgb(6 8 12 / 0.84));
+  backdrop-filter: blur(8px) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    var(--shadow);
   color: white;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+/* Corner brackets, like the other glass cards. */
+.modal::before,
+.modal::after {
+  content: "";
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 0 solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.modal::before {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 0.9rem;
+}
+
+.modal::after {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 0.9rem;
 }
 
 .modal h2,
@@ -819,78 +851,109 @@ body {
   flex-shrink: 0;
 }
 
-/* Rotation controls beside the bomb. */
-.bs-map-panel .bs-rotate {
-  pointer-events: auto; /* the overlay lets clicks through to the scene */
-  margin-top: auto;
-  align-self: flex-start;
-  width: min(18rem, 100%);
-  padding: 0.9rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 0.9rem;
-  background: linear-gradient(160deg, rgb(24 28 36 / 0.55), rgb(8 10 14 / 0.6));
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: var(--shadow);
-}
-
-.bs-rotate-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.bs-rotate-head .btn {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.65rem;
-}
-
-.bs-rotate-row {
-  display: grid;
-  grid-template-columns: 3rem 1fr 2.6rem;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(255 255 255 / 0.7);
-}
-
-.bs-rotate-row output {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.bs-rotate-row input[type="range"] {
-  width: 100%;
-  accent-color: #fff;
-}
-
 /* Credits */
 .screen-credits {
-  gap: 2rem;
+  gap: clamp(0.5rem, 2vh, 1.5rem);
+  justify-content: center;
 }
 
 .credits-logo {
   filter: var(--shadow-filter);
-  width: min(18rem, 60vw);
+  width: min(12rem, 40vw, 18vh);
 }
 
 .credits-panel {
-  width: min(44rem, 92vw);
+  width: min(60rem, 94vw);
+  gap: clamp(0.6rem, 2vh, 1.4rem);
+  padding: clamp(0.8rem, 2.5vh, 1.6rem) 2.25rem clamp(0.9rem, 2.5vh, 1.75rem);
 }
 
+/* The authors: a plain list, names first. */
+.credits-team {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits-team li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1.25rem;
+  padding: clamp(0.25rem, 1vh, 0.55rem) 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.credits-team li:last-child {
+  border-bottom: 0;
+}
+
+.credits-name {
+  flex: 0 0 14rem;
+  font-size: clamp(1.1rem, 2.6vh, 1.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: white;
+  text-shadow: var(--shadow-text);
+}
+
+.credits-roles {
+  flex: 1 1 14rem;
+  font-size: 0.95rem;
+  color: rgb(255 255 255 / 0.65);
+}
+
+/* Everything else: small and quiet under the team. */
 .credits-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  padding-top: clamp(0.6rem, 2vh, 1.25rem);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
 }
 
 .credits-list .panel-text {
-  font-size: 1.05rem;
-  line-height: 1.4;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.credits-group-label {
+  display: block;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.credits-list a {
+  pointer-events: auto;
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.credits-list a::after {
+  content: " \2197";
+  display: inline-block;
+  text-decoration: none;
+}
+
+.credits-list a:hover {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.credits-actions {
+  flex-direction: row;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.credits-actions .btn {
+  flex: 0 0 13rem;
+  width: 13rem;
+  padding: 0.8rem 1rem;
+  text-decoration: none;
 }
 
 /* Text on the screens gets the same soft stack. */
@@ -1018,11 +1081,19 @@ body {
 }
 
 /* Small option in the bottom left corner of the main menu. */
-.corner-btn {
-  text-decoration: none;
+.corner-bar {
   position: absolute;
   left: 1rem;
   bottom: 1rem;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.corner-btn {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
   pointer-events: auto;
   cursor: pointer;
   padding: 0.4rem 0.8rem;
@@ -1042,23 +1113,221 @@ body {
   color: white;
 }
 
-/* Slider under the difficulty tabs: set the number of modules by hand. */
-.bs-slider {
-  display: grid;
-  grid-template-columns: auto 1fr 1.6rem;
+/* Language dropdown next to the manual button. */
+.lang {
+  position: relative;
+  display: flex;
+}
+
+.lang-btn {
+  display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.45rem;
   pointer-events: auto;
-}
-
-.bs-slider input[type="range"] {
-  width: 100%;
-  accent-color: #fff;
   cursor: pointer;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(8px);
+  color: rgb(255 255 255 / 0.85);
+  font: 600 0.68rem system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow);
 }
 
-.bs-slider output {
-  text-align: right;
+.lang-btn:hover,
+.lang.is-open .lang-btn {
+  background: rgb(255 255 255 / 0.18);
+  color: white;
+}
+
+.lang svg:not(.lang-caret) {
+  width: 1.1rem;
+  height: 0.73rem;
+  flex-shrink: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.lang-caret {
+  width: 0.6rem;
+  height: 0.36rem;
+  transition: transform 0.3s ease;
+}
+
+.lang.is-open .lang-caret {
+  transform: rotate(180deg);
+}
+
+/* Opens upwards from the button: fades, slides and unrolls. */
+.lang-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.4rem);
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  min-width: 100%;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.4rem;
+  background: rgb(10 12 16 / 0.8);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.96);
+  transform-origin: bottom left;
+  clip-path: inset(100% 0 0 0 round 0.4rem);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    clip-path 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.3s;
+}
+
+.lang.is-open .lang-menu {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0 round 0.4rem);
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  cursor: pointer;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  color: rgb(255 255 255 / 0.75);
+  font: 600 0.72rem system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.lang-option:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: white;
+}
+
+.lang-option.is-active {
+  color: white;
+  background: rgb(255 255 255 / 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-menu,
+  .lang-caret {
+    transition: none;
+  }
+}
+
+/* Longer messages on the connection card read as sentences, not labels. */
+.connect-card .bs-summary {
+  align-items: flex-start;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.connect-card .bs-summary::before {
+  flex-shrink: 0;
+  margin-top: 0.4em;
+}
+
+/* The bomb preparation card: the bar spans the whole card. */
+.screen-bomb-loading .loading-bar {
+  width: 100%;
+}
+
+/* Sidebar on the setup screen: fewer, tighter blocks. */
+.bs-side {
+  gap: 1.1rem;
+}
+
+/* Installed modules: a plain list with a small count on the right. */
+.bs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bs-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  font-size: 0.95rem;
+}
+
+.bs-list small {
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.bs-list .is-missing,
+.bs-list .is-missing small {
+  color: var(--warn);
+}
+
+.bs-list .is-bad,
+.bs-list .is-bad small {
+  color: var(--bad);
+}
+
+/* Buttons sit at the bottom of the sidebar. */
+.bs-side .bs-actions {
+  margin-top: auto;
+}
+
+/* A thin divider under the difficulty chooser. */
+.bs-divided {
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+
+/* The connection sidebar is narrower than the old centred card. */
+.bs-side.connect-card {
+  gap: 1.25rem;
+}
+
+.bs-side.connect-card .bs-rule {
+  padding: 0.55rem 0;
+  font-size: 0.95rem;
+}
+
+.bs-side.connect-card .bs-block {
+  gap: 0.6rem;
+}
+
+.bs-side.connect-card .bs-power-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.bs-side.connect-card .bs-power-name {
+  font-size: 1rem;
+}
+
+/* Connection messages share the colours of the hologram on the table. */
+.bs-summary.is-fail {
+  color: #f87171;
+}
+
+/* The connection steps: no lines between them. */
+.connect-card .bs-rule {
+  border-bottom: 0;
 }

@@ -1,24 +1,32 @@
 import BombWarning from "./BombWarning";
 import Credits from "./Credits";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { useT } from "../lib/i18n";
 import { MANUAL_URL } from "../config/manual";
 
 // The start screen: logo and menu, centered.
-const StartScreen = ({ onChange }) => (
+const StartScreen = ({ onChange }) => {
+  const t = useT();
+  return (
   <div className="screen">
     <img src="/logowhite.svg" alt="game logo" className="start-logo" />
     <nav className="start-menu">
       <button className="btn btn-primary" onClick={() => onChange(BombWarning)}>
-        Start game
+        {t("start.play")}
       </button>
       <button className="btn" onClick={() => onChange(Credits)}>
-        Credits
+        {t("start.credits")}
       </button>
     </nav>
-    <a className="corner-btn" href={MANUAL_URL} target="_blank" rel="noopener noreferrer">
-      Show manual
-    </a>
+    <div className="corner-bar">
+      <LanguageSwitcher />
+      <a className="corner-btn" href={MANUAL_URL} target="_blank" rel="noopener noreferrer">
+        {t("start.manual")}
+      </a>
+    </div>
   </div>
-);
+  );
+};
 
 // Camera pose for this screen.
 StartScreen.view = {

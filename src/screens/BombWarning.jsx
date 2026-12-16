@@ -3,28 +3,21 @@ import StartScreen from "./StartScreen";
 import BombConnection from "./BombConnection";
 import Panel from "../components/Panel";
 import { stepLabel } from "../config/flow";
+import { rich, useT } from "../lib/i18n";
 
 // A black screen before the bomb is set up. Two players: the defuser sets up
 // the bomb and must never see the instructions that come later; the player who
 // gives the instructions must never see the bomb.
 const BombWarning = ({ onChange }) => {
+  const t = useT();
   const [confirmed, setConfirmed] = useState(false);
 
   return (
     <div className="screen">
-      <Panel label="Defuser only" tag={stepLabel(1)}>
-        <h1 className="panel-title">Only the defuser sets up the bomb</h1>
-        <p className="panel-text">
-          The player who will <strong>defuse</strong> the bomb sets it up. The
-          player giving the instructions must <strong>never see the bomb</strong>,
-          so they should look away now.
-        </p>
-        <p className="panel-text is-dim">
-          Assemble the bomb (the core has no battery, so the battery module must
-          be connected or the bomb will not power on), choose the difficulty and
-          press Continue, then hand the computer to the player giving the
-          instructions. The defuser must not see what comes next.
-        </p>
+      <Panel label={t("warning.label")} tag={stepLabel(1)}>
+        <h1 className="panel-title">{t("warning.title")}</h1>
+        <p className="panel-text">{rich(t("warning.p1"))}</p>
+        <p className="panel-text is-dim">{rich(t("warning.p2"))}</p>
 
         <label className="warning-confirm">
           <input
@@ -32,7 +25,7 @@ const BombWarning = ({ onChange }) => {
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
           />
-          I am the defuser, and the other player is not looking
+          {t("warning.confirm")}
         </label>
 
         <div className="bs-actions">
@@ -41,10 +34,10 @@ const BombWarning = ({ onChange }) => {
             disabled={!confirmed}
             onClick={() => onChange(BombConnection)}
           >
-            Continue
+            {t("common.continue")}
           </button>
           <button className="btn" onClick={() => onChange(StartScreen)}>
-            Back
+            {t("common.back")}
           </button>
         </div>
       </Panel>
@@ -56,6 +49,6 @@ const BombWarning = ({ onChange }) => {
 BombWarning.backdrop = 1;
 
 // Browser tab title: "Defuse It · Warning".
-BombWarning.title = "Warning";
+BombWarning.title = "title.warning";
 
 export default BombWarning;

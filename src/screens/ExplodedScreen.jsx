@@ -1,22 +1,26 @@
 import StartScreen from "./StartScreen";
 import Panel from "../components/Panel";
+import { useT } from "../lib/i18n";
 // Shown when the bomb reports that it exploded. The camera turns to the X on
 // the ground and App plays the explosion there. The screen stays clear while
 // it burns, then slowly goes dark and says that you lost.
-const ExplodedScreen = ({ onChange }) => (
+const ExplodedScreen = ({ onChange }) => {
+  const t = useT();
+  return (
   <div className="screen screen-result is-exploded">
     <div className="exploded-dim" />
-    <Panel label="Result" tag="Exploded">
-      <h1 className="panel-title">You lose</h1>
-      <p className="panel-text">The bomb exploded.</p>
+    <Panel label={t("result.label")} tag={t("result.exploded")}>
+      <h1 className="panel-title">{t("result.loseTitle")}</h1>
+      <p className="panel-text">{t("result.loseText")}</p>
       <div className="bs-actions">
         <button className="btn btn-primary" onClick={() => onChange(StartScreen)}>
-          Main menu
+          {t("common.mainMenu")}
         </button>
       </div>
     </Panel>
   </div>
-);
+  );
+};
 
 // Camera: raised and looking out at the X.
 ExplodedScreen.view = {
@@ -28,6 +32,6 @@ ExplodedScreen.view = {
 ExplodedScreen.explosion = true;
 
 // Browser tab title: "Defuse It · Exploded".
-ExplodedScreen.title = "Exploded";
+ExplodedScreen.title = "title.exploded";
 
 export default ExplodedScreen;

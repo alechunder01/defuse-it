@@ -1,3 +1,4 @@
+import { translate } from "./i18n";
 import { useSyncExternalStore } from "react";
 import { BOMB_BLE } from "../config/bluetooth";
 import { setOrientation } from "./orientation";
@@ -9,7 +10,7 @@ import { setBombModules } from "./bombModules";
 //   error:  a message for the player when status is "error"
 export const bluetoothSupported = typeof navigator !== "undefined" && "bluetooth" in navigator;
 
-let state = { status: "idle", error: "", deviceName: "" };
+let state = { status: "idle", error: "", deviceName: "", unsupported: false, warning: false, debug: false };
 let device = null;
 const listeners = new Set();
 
@@ -56,27 +57,27 @@ const listen = async (service, uuid, handler) => {
 };
 
 const describe = (error) => {
-  if (error?.name === "NotFoundError") return "No bomb was chosen.";
-  if (error?.name === "SecurityError") return "Bluetooth is blocked on this page.";
-  if (error?.name === "NetworkError") return "Lost contact with the bomb. Move closer and try again.";
-  return error?.message || "Could not connect to the bomb.";
+  if (error?.name === "NotFoundError") return translate("bt.noneChosen");
+  if (error?.name === "SecurityError") return translate("bt.blocked");
+  if (error?.name === "NetworkError") return translate("bt.lost");
+  return error?.message || translate("bt.failed");
 };
 
 // Must be called from a click: browsers only open the device picker then.
 // Resolves true when the bomb is connected.
 export const connectBomb = async () => {
   if (!bluetoothSupported) {
-    set({ status: "error", error: "This browser has no Bluetooth. Use Chrome or Edge." });
+    set({ status: "error", error: translate("bt.unsupported"), warning: false });
     return false;
   }
-  set({ status: "connecting", error: "" });
+  set({ status: "connecting", error: "", warning: false });
   try {
     device = await navigator.bluetooth.requestDevice({
       filters: [{ services: [BOMB_BLE.service] }, { namePrefix: BOMB_BLE.namePrefix }],
       optionalServices: [BOMB_BLE.service],
     });
     device.addEventListener("gattserverdisconnected", () =>
-      set({ status: "idle", error: "The bomb disconnected.", deviceName: "" }),
+      set({ status: "idle", error: translate("bt.disconnected"), deviceName: "" }),
     );
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(BOMB_BLE.service);
@@ -90,6 +91,8 @@ export const connectBomb = async () => {
     set({
       status: error?.name === "NotFoundError" ? "idle" : "error",
       error: error?.name === "NotFoundError" ? "" : describe(error),
+      // Not allowed to use Bluetooth is a warning, not a failed connection.
+      warning: error?.name === "SecurityError",
     });
     return false;
   }
@@ -97,5 +100,24 @@ export const connectBomb = async () => {
 
 export const disconnectBomb = () => {
   if (device?.gatt?.connected) device.gatt.disconnect();
-  set({ status: "idle", error: "", deviceName: "" });
+  set({ status: "idle", error: "", deviceName: "", warning: false });
+};
+
+// Debug buttons on the connection screen: show a state without a real bomb.
+// "connecting", "connected", "failed", "unsupported" or "blocked".
+export const debugConnection = (kind) => {
+  const base = { status: "idle", error: "", deviceName: "", unsupported: false, warning: false, debug: true };
+  const states = {
+    connecting: { status: "connecting" },
+    connected: { status: "connected", deviceName: "Bomb" },
+    failed: { status: "error", error: translate("bt.failed") },
+    unsupported: { unsupported: true },
+    blocked: { status: "error", error: translate("bt.blocked"), warning: true },
+  };
+  set({ ...base, ...states[kind] });
+};
+
+// Leaves a forced state behind, so it never reaches the real screens.
+export const clearDebugConnection = () => {
+  if (state.debug) set({ status: "idle", error: "", deviceName: "", unsupported: false, warning: false, debug: false });
 };

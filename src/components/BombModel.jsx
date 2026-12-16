@@ -124,9 +124,12 @@ const Needed = ({ cell }) => {
 // Smooth 0..1..0 pulse, about once every second and a half.
 const pulse = (t) => 0.5 - 0.5 * Math.cos(t * 4.2);
 
-// Fades its children in and out (for a module that is too much). The glb
-// models share their materials, so this module's own copies are made first;
-// otherwise every module of the same kind would fade with it.
+// Blinks its children between their own colours and red (for a module that is
+// too much). The glb models share their materials, so this module's own copies
+// are made first; otherwise every module of the same kind would blink with it.
+// A deeper, more saturated red than the soft one used elsewhere.
+const BAD = new Color("#ff1414");
+
 const Blink = ({ children }) => {
   const ref = useRef();
   const materials = useRef([]);
@@ -139,7 +142,8 @@ const Blink = ({ children }) => {
         ? o.material.map((m) => m.clone())
         : o.material.clone();
       for (const m of [].concat(o.material)) {
-        m.transparent = true;
+        if (!m.color) continue;
+        m.userData.base = m.color.clone();
         own.push(m);
       }
     });
@@ -148,25 +152,14 @@ const Blink = ({ children }) => {
   }, []);
 
   useFrame(({ clock }) => {
-    const opacity = 0.12 + 0.88 * pulse(clock.elapsedTime);
-    for (const m of materials.current) m.opacity = opacity;
+    const k = pulse(clock.elapsedTime);
+    for (const m of materials.current) {
+      m.color.copy(m.userData.base).lerp(BAD, k);
+      if (m.emissive) m.emissive.copy(BAD).multiplyScalar(0.7 * k);
+    }
   });
 
   return <group ref={ref}>{children}</group>;
-};
-
-// The red plate under a module that is too much, pulsing with it.
-const BadPlate = ({ cell }) => {
-  const ref = useRef();
-  useFrame(({ clock }) => {
-    ref.current.opacity = 0.25 + 0.5 * pulse(clock.elapsedTime);
-  });
-  return (
-    <mesh rotation-x={-Math.PI / 2} position-y={0.003}>
-      <planeGeometry args={[cell, cell]} />
-      <meshBasicMaterial ref={ref} color={COLORS.bad} transparent />
-    </mesh>
-  );
 };
 
 // Grows from nothing when it first appears.
@@ -212,7 +205,6 @@ const Cube = ({ item, cell, position }) => {
   return (
     <Pop position={position}>
       {item.state === "bad" ? <Blink>{body}</Blink> : body}
-      {item.state === "bad" && <BadPlate cell={cell} />}
     </Pop>
   );
 };

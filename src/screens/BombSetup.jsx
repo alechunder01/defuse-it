@@ -1,29 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
 import ConnectInfo from "./ConnectInfo";
 import { stepLabel } from "../config/flow";
-import BombRotation from "./BombRotation";
 import BombConnection from "./BombConnection";
 import RoleSwitch from "./RoleSwitch";
-import { DIFFICULTIES, MAX_MODULES, MIN_MODULES } from "../config/difficulty";
-import { MODULES, isAvailable } from "../config/modules";
+import { DIFFICULTIES } from "../config/difficulty";
+import { isAvailable } from "../config/modules";
 import { checkModules } from "../lib/checkModules";
 import { planRect } from "../lib/layout";
 import { pollTestLayout, useBombModules } from "../lib/bombModules";
 import { useBomb } from "../lib/bluetooth";
 import { setPlan } from "../lib/plan";
+import { SETUP_VIEW } from "../config/scene";
+import { translate, useT } from "../lib/i18n";
 
 const BATTERY = "battery";
 
-const labelOf = (kind) => MODULES.find((m) => m.kind === kind)?.label ?? kind;
+const labelOf = (kind) => translate(`module.${kind}`);
 
 // Assemble the bomb: shows the modules it carries and whether their number
 // fits the chosen difficulty.
 const BombSetup = ({ onChange }) => {
+  const t = useT();
   // Redraws live whenever the bomb reports a change.
   const modules = useBombModules();
-  // How many modules the bomb should carry: a difficulty sets it, and so does
-  // the slider.
-  const [wanted, setWanted] = useState(DIFFICULTIES.medium.modules);
+  // How many modules the bomb should carry: the chosen difficulty sets it.
+  const [wanted, setWanted] = useState(DIFFICULTIES.normal.modules);
   const [info, setInfo] = useState(false);
 
   // Connected over Bluetooth, the bomb pushes its modules itself. Without it,
@@ -88,15 +89,17 @@ const BombSetup = ({ onChange }) => {
     return Object.entries(counts);
   }, [parts]);
 
+  const missing = target - count;
+  const surplus = count - target;
   const note = !hasBattery
-    ? "Connect the battery module"
+    ? t("setup.needBattery")
     : status === "missing"
-      ? `Add ${target - count} more module${target - count > 1 ? "s" : ""}`
+      ? missing > 1 ? t("setup.addMany", { n: missing }) : t("setup.addOne")
       : status === "excess"
-        ? `Remove ${count - target} module${count - target > 1 ? "s" : ""}`
+        ? surplus > 1 ? t("setup.removeMany", { n: surplus }) : t("setup.removeOne")
         : unknown.length
-          ? "Some modules are not available"
-          : "The bomb is ready";
+          ? t("setup.unknown")
+          : t("setup.ready");
 
   // Hand the plan to the 3D scene, which draws it on the table.
   useEffect(() => {
@@ -114,36 +117,35 @@ const BombSetup = ({ onChange }) => {
           x: m.x,
           y: m.y,
           kind: m.kind,
-          label: m.kind === "core" ? "Core" : labelOf(m.kind),
+          label: labelOf(m.kind),
           state: state(m),
         })),
         ...ghosts.map((g) => ({
           x: g.x,
           y: g.y,
           kind: "ghost",
-          label: "+ module",
+          label: t("module.ghost"),
           state: "ghost",
         })),
       ],
     });
-  }, [modules, ghosts, extras, rect, status]);
+  }, [modules, ghosts, extras, rect, status, t]);
   useEffect(() => () => setPlan(null), []);
 
   return (
     <div className="screen bs">
       <section className="bs-map-panel">
-        <h1>Bomb setup</h1>
-        <BombRotation />
+        <h1>{t("setup.title")}</h1>
       </section>
 
       <aside className="bs-side">
         <header className="bs-head">
-          <span className="bs-label">Configuration</span>
+          <span className="bs-label">{t("setup.config")}</span>
           <span className="bs-head-end">
             <span className="bs-label">{stepLabel(3)}</span>
             <button
             className="bs-info"
-            aria-label="How to connect the modules"
+            aria-label={t("info.aria")}
             onClick={() => setInfo(true)}
           >
             i
@@ -151,12 +153,11 @@ const BombSetup = ({ onChange }) => {
           </span>
         </header>
 
-        <section className="bs-block">
-          <span className="bs-label">Difficulty</span>
+        <section className="bs-block bs-divided">
           <div
             className="bs-difficulty"
             role="radiogroup"
-            aria-label="Difficulty"
+            aria-label={t("setup.difficulty")}
           >
             {Object.entries(DIFFICULTIES).map(([key, d]) => (
               <button
@@ -166,27 +167,13 @@ const BombSetup = ({ onChange }) => {
                 className={wanted === d.modules ? "is-active" : ""}
                 onClick={() => setWanted(d.modules)}
               >
-                {d.label}
+                {t(`difficulty.${key}`)}
               </button>
             ))}
           </div>
-          <label className="bs-slider">
-            <span className="bs-label">Custom</span>
-            <input
-              type="range"
-              min={MIN_MODULES}
-              max={MAX_MODULES}
-              step={1}
-              value={wanted}
-              aria-label="Number of modules"
-              onChange={(e) => setWanted(Number(e.target.value))}
-            />
-            <output>{wanted}</output>
-          </label>
         </section>
 
         <section className="bs-block bs-count">
-          <span className="bs-label">Modules</span>
           <div className="bs-count-number">
             {count}
             <span>/ {target}</span>
@@ -208,41 +195,19 @@ const BombSetup = ({ onChange }) => {
           <p className={`bs-summary ${ready ? "is-ok" : "is-bad"}`}>{note}</p>
         </section>
 
-        {installed.length > 0 && (
-          <section className="bs-block">
-            <span className="bs-label">Installed</span>
-            <ul className="bs-rules">
-              {installed.map(([kind, n]) => (
-                <li
-                  key={kind}
-                  className={`bs-rule ${isAvailable(kind) ? "is-ok" : "is-excess"}`}
-                >
-                  <span className="bs-rule-name">{labelOf(kind)}</span>
-                  <span className="bs-rule-count">
-                    {!isAvailable(kind) && (
-                      <span className="bs-rule-note">Not available</span>
-                    )}
-                    ×{n}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <section className="bs-block">
-          <span className="bs-label">Power</span>
-          <div className={`bs-power ${hasBattery ? "is-ok" : "is-missing"}`}>
-            <span className="bs-power-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16">
-                <path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor" />
-              </svg>
-            </span>
-            <span className="bs-power-name">Battery module</span>
-            <span className="bs-power-state">
-              {hasBattery ? "Connected" : "Not connected"}
-            </span>
-          </div>
+          <ul className="bs-list">
+            <li className={hasBattery ? "" : "is-missing"}>
+              <span>{t("setup.battery")}</span>
+              <small>{hasBattery ? "1" : t("setup.batteryOff")}</small>
+            </li>
+            {installed.map(([kind, n]) => (
+              <li key={kind} className={isAvailable(kind) ? "" : "is-bad"}>
+                <span>{labelOf(kind)}</span>
+                <small>{isAvailable(kind) ? n : t("setup.notAvailable")}</small>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="bs-actions">
@@ -251,10 +216,10 @@ const BombSetup = ({ onChange }) => {
             disabled={!ready}
             onClick={() => onChange(RoleSwitch)}
           >
-            Continue
+            {t("common.continue")}
           </button>
           <button className="btn" onClick={() => onChange(BombConnection)}>
-            Back
+            {t("common.back")}
           </button>
         </div>
       </aside>
@@ -270,13 +235,12 @@ BombSetup.backdrop = 0.25;
 // Camera looks at the table from the front, with the plan on the left and the
 // side panel on the right.
 BombSetup.view = {
-  position: [0.295, 0.46, 0.84],
-  target: [0.255, -0.03, -0.01],
+  ...SETUP_VIEW,
   // The camera drifts a little with the mouse (world units; 0 turns it off).
   parallax: 0.15,
 };
 
 // Browser tab title: "Defuse It · Setup".
-BombSetup.title = "Setup";
+BombSetup.title = "title.setup";
 
 export default BombSetup;

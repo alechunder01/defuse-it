@@ -25,3 +25,10 @@ export const EXPLOSION_POSITION = [-5.4, -2.2, -22.6];
 // X is far away.
 export const EXPLOSION_FUSE = 2.5;
 export const GROUND_BOMB_SCALE = 4;
+
+// The camera for the whole bomb setup (connection, loading and setup screens):
+// the table seen from the front. Sharing it keeps the camera still between them.
+export const SETUP_VIEW = {
+  position: [0.295, 0.46, 0.84],
+  target: [0.255, -0.03, -0.01],
+};

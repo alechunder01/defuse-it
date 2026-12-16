@@ -2,6 +2,7 @@ import Manual from "../components/Manual";
 import DebugButtons from "../components/DebugButtons";
 import WinScreen from "./WinScreen";
 import ExplodedScreen from "./ExplodedScreen";
+import { useT } from "../lib/i18n";
 import { MANUAL_URL } from "../config/manual";
 
 // The instruction-giver's screen: the manual in a glass card over the
@@ -9,20 +10,23 @@ import { MANUAL_URL } from "../config/manual";
 // goes back to the start view, and there is no parallax). The game ends when
 // the bomb reports a result: until that is connected, the debug buttons show
 // the two end screens.
-const Instructions = ({ onChange }) => (
+const Instructions = ({ onChange }) => {
+  const t = useT();
+  return (
   <div className="screen screen-instructions">
     <Manual url={MANUAL_URL} />
     <DebugButtons
       items={[
-        { label: "Win", onClick: () => onChange(WinScreen) },
-        { label: "Explode", onClick: () => onChange(ExplodedScreen) },
+        { label: t("debug.win"), onClick: () => onChange(WinScreen) },
+        { label: t("debug.explode"), onClick: () => onChange(ExplodedScreen) },
       ]}
     />
   </div>
-);
+  );
+};
 
 // Browser tab title: "Defuse It · Game running".
-Instructions.title = "Game running";
+Instructions.title = "title.running";
 
 // Dim the scene like the connection screen, so the card reads as glass.
 Instructions.backdrop = 0.5;

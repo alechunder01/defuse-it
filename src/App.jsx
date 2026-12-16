@@ -8,10 +8,12 @@ import Water from "./components/Water";
 import BombModel from "./components/BombModel";
 import Explosion from "./components/Explosion";
 import BombOnGround from "./components/BombOnGround";
+import ConnectionPreview from "./components/ConnectionPreview";
 import Overlay from "./components/Overlay";
 import LoadingScreen from "./components/LoadingScreen";
 import CameraRig from "./components/CameraRig";
 import { useParallax } from "./lib/settings";
+import { useT } from "./lib/i18n";
 import StartScreen from "./screens/StartScreen";
 import {
   SUN_COLOR,
@@ -45,6 +47,7 @@ const App = () => {
   const [effects, setEffects] = useState(!IS_TOUCH);
   // The active screen is a component, so state stores it as a function.
   const parallaxOn = useParallax();
+  const t = useT();
   const [Screen, setScreen] = useState(() => StartScreen);
   // The menu only mounts once loading is done, so its intro animation plays
   // as the loading screen fades out.
@@ -58,8 +61,8 @@ const App = () => {
 
   // Tab title: just the name on the main menu, then "Defuse It · Screen".
   useEffect(() => {
-    document.title = Screen.title ? `Defuse It · ${Screen.title}` : "Defuse It";
-  }, [Screen]);
+    document.title = Screen.title ? `Defuse It · ${t(Screen.title)}` : "Defuse It";
+  }, [Screen, t]);
 
   return (
     <div className="app">
@@ -82,6 +85,12 @@ const App = () => {
           <Suspense fallback={null}>
             <BombModel />
           </Suspense>
+          {/* The modules that blink while the bomb connects. */}
+          {Screen.preview && (
+            <Suspense fallback={null}>
+              <ConnectionPreview />
+            </Suspense>
+          )}
           {/* Mounted already on the manual screen (waiting), so the explosion's
               shaders and textures are ready when the bomb goes off. */}
           {(Screen.explosion || Screen.preloadExplosion) && (

@@ -2,21 +2,20 @@ import { useState } from "react";
 import Instructions from "./Instructions";
 import Panel from "../components/Panel";
 import { stepLabel } from "../config/flow";
+import { rich, useT } from "../lib/i18n";
 
 // A black screen between the two roles: the defuser has set up the bomb and now
 // hands the computer to the player giving the instructions, who must never see
 // the bomb. There is no way back from here.
 const RoleSwitch = ({ onChange }) => {
+  const t = useT();
   const [confirmed, setConfirmed] = useState(false);
 
   return (
     <div className="screen">
-      <Panel label="Hand over" tag={stepLabel(4)}>
-        <h1 className="panel-title">Hand over the computer</h1>
-        <p className="panel-text">
-          Give the computer to the player who will give the instructions. The
-          defuser must <strong>look away</strong> and not see what comes next.
-        </p>
+      <Panel label={t("handover.label")} tag={stepLabel(4)}>
+        <h1 className="panel-title">{t("handover.title")}</h1>
+        <p className="panel-text">{rich(t("handover.text"))}</p>
 
         <label className="warning-confirm">
           <input
@@ -24,7 +23,7 @@ const RoleSwitch = ({ onChange }) => {
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
           />
-          I give the instructions, and the defuser is not looking
+          {t("handover.confirm")}
         </label>
 
         <div className="bs-actions">
@@ -33,7 +32,7 @@ const RoleSwitch = ({ onChange }) => {
             disabled={!confirmed}
             onClick={() => onChange(Instructions)}
           >
-            Continue
+            {t("common.continue")}
           </button>
         </div>
       </Panel>
@@ -45,6 +44,6 @@ const RoleSwitch = ({ onChange }) => {
 RoleSwitch.backdrop = 1;
 
 // Browser tab title: "Defuse It · Hand over".
-RoleSwitch.title = "Hand over";
+RoleSwitch.title = "title.handover";
 
 export default RoleSwitch;
